@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model usuario{
+  cpf           String      @id @unique
+  nome          String
+  email         String      @unique
+  senha         String 
+  endereco      String
+  data_nasci    String
+  telefone      String
+  data_cad      String
+  compra        compra[]
+  
+}
+
+model compra{
+  id_compra     Int         @id @unique @default(autoincrement())
+  id_usuario    String
+  id_prod       Int
+  produto       produto     @relation(fields: [id_prod],references: [id_prod], onDelete: Cascade)
+  usuario       usuario     @relation(fields: [id_usuario],references: [cpf], onDelete: Cascade)
+}
+
+model produto{
+  id_prod       Int         @id @unique @default(autoincrement())
+  nome          String
+  descricao     String?
+  foto          Bytes?
+  preco         Float
+  id_cat        Int?
+  categoria     categoria?   @relation(fields: [id_cat],references: [id_cat])
+  compra        compra[]
+  anuncia       anuncia[]
+}
+
+model anuncia{
+  id_anuncio    Int         @id @unique @default(autoincrement())
+  id_vendedor   String      
+  id_produto    Int 
+  vendedor      vendedor    @relation(fields: [id_vendedor],references: [cpf], onDelete: Cascade)
+  produto       produto     @relation(fields: [id_produto],references: [id_prod], onDelete: Cascade)
+
+}
+
+model vendedor{
+  cpf           String      @id @unique
+  nome          String
+  email         String      @unique
+  senha         String 
+  endereco      String
+  data_nasci    String
+  telefone      String
+  data_cad      String
+  anuncia       anuncia[]
+}
+model categoria{
+  id_cat   Int         @id @unique @default(autoincrement())
+  nome_cat      String
+  produto       produto[]
+}
